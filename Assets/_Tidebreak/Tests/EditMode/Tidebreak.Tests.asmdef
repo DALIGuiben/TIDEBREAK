@@ -1,0 +1,1 @@
+{"name":"Tidebreak.Tests","references":["Tidebreak.Core"],"includePlatforms":["Editor"],"optionalUnityReferences":["TestAssemblies"]}

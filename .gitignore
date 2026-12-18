@@ -1,0 +1,13 @@
+/Library/
+/Temp/
+/Obj/
+/Logs/
+/UserSettings/
+/Builds/
+*.log
+*.csproj
+*.sln
+.vs/
+*.keystore
+*.jks
+local.properties
