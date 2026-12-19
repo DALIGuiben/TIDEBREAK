@@ -1,32 +1,36 @@
-# Environment and Android build
+﻿# Android build and installation
 
-Inspected 2026-11-28 on Windows.
+## Project settings
 
-| Item | Observed |
-|---|---|
-| Workspace | `C:\Users\21624\OneDrive\Bureau\Info\Game` (initially empty) |
-| Unity | `C:\Program Files\Unity\Hub\Editor\6000.3.6f1\Editor\Unity.exe` |
-| Hub | `C:\Program Files\Unity Hub\Unity Hub.exe` |
-| Editor modules | Windows Standalone and WebGL; **Android missing** |
-| SDK | `C:\Users\21624\AppData\Local\Android\Sdk` |
-| SDK platforms | 31, 34, 35, 36 |
-| NDK installations | 27.0.12077973, 28.2.13676358 (Unity compatibility not verified) |
-| Java | Android Studio `jbr` exists; compatible Unity JDK not verified |
-| ADB | SDK platform-tools; `adb devices -l` returned no devices |
-| Git | 2.52.0.windows.1; local repository initialized |
-| C: free space | 387,441,631,232 bytes at inspection |
-| Batch launch | Failed: exit 198, no valid Unity Editor license |
+The Unity project is configured for package ID com.tidebreak.seaandsky, landscape orientation, minimum Android API 26, IL2CPP, ARM64, and automatic target API. Android Build Support, its SDK/NDK, and OpenJDK are present under the installed Unity 6000.3.6f1 editor.
 
-The batch editor log reports `Access token is unavailable`, missing `com.unity.editor.headless` entitlement, and `No valid Unity Editor license found. Please activate your license.` Original local evidence: `unity-create.log` (ignored by Git).
+Unity batch mode reports that the headless editor entitlement is unavailable. Use the licensed GUI editor workflow rather than the batch script.
 
-## Required external steps
+## Build
 
-Activate a valid Unity license using Unity Hub. No license was bypassed and no account action was attempted. In Hub, add Android Build Support with SDK/NDK and OpenJDK for this exact editor. That module installation writes outside this workspace and may require administrator authorization. No global configuration or installation was changed.
+1. Open PowerShell in the project root.
+2. Run ./Tools/Unity.ps1 Build.
+3. Leave Unity open. The queued EditorVerification request runs the current EditMode tests, then builds the APK if they pass.
+4. Review Logs/EditorVerification.log. The Version 2 APK path is Builds/Android/Tidebreak-V2.apk. The previous build is preserved as Builds/Android/Tidebreak-v1.apk.
 
-Prefer the module's compatible toolchain; external SDK/NDK/JDK installations were detected but are not proven compatible. Run setup, tests, and build with `Tools/Unity.ps1` after resolving these dependencies. Test Framework package resolution also needs a registry connection on the development machine; the built game has no internet dependency.
+For a test-only run, use ./Tools/Unity.ps1 Test. For setup only, use ./Tools/Unity.ps1 Setup. The project also exposes Tidebreak menu items for setup, validation, and APK build. If PowerShell blocks .ps1 files, leave the execution policy unchanged; queue the request with Set-Content -LiteralPath Tools\verify-in-editor.trigger -Value build -NoNewline -Encoding ascii, then choose Assets > Refresh in Unity.
 
-Configured by setup: package `com.tidebreak.seaandsky`, version 0.1.0, landscape, minimum API 26, installed automatic target API, IL2CPP ARM64, development APK. Output: `Builds/Android/Tidebreak.apk`. Debug signing is handled by Unity. No private signing keys are supplied.
+The APK is a development build signed with Unity's debug key. No production signing key or Google Play release configuration is supplied.
 
-Optional future AAB: enable Build App Bundle in Unity Build Profiles after validating the APK. No Google Play compliance claim is made.
+## Install on a phone
 
-Install with `adb install -r Builds/Android/Tidebreak.apk`; launch with `adb shell monkey -p com.tidebreak.seaandsky 1`. Collect `adb logcat -s Unity AndroidRuntime`. A connected authorized phone or emulator is required. Installation and runtime checks are currently not run.
+### Copy and tap
+
+Copy Tidebreak-V2.apk to the phone with USB file transfer or another method, open it in the phone's file manager, and allow app installation from that source when Android asks. Tap Install, then Open.
+
+### ADB
+
+Enable Developer options and USB debugging on the phone, connect it with a data-capable cable, and accept the RSA authorization prompt on the phone. Verify that adb devices lists the device as device rather than unauthorized. Then run adb install -r Builds/Android/Tidebreak-V2.apk and adb shell monkey -p com.tidebreak.seaandsky 1.
+
+This build was installed successfully on a Samsung SM-S916N using ADB. On another phone, accept Android's RSA debugging prompt if `adb devices` reports `unauthorized`. APK transfer by file copy does not require USB debugging.
+
+## Troubleshooting
+
+If the build does not start, check the editor's Console and Logs/EditorVerification.log. Confirm the Test Framework package resolves and Android Build Support is installed for the exact Unity editor version. If the editor opens but the request does not run, close it, rerun Tools/Unity.ps1 Build, and reopen the project through that command.
+
+The latest APK build and ADB installation are recorded in `Docs/TEST_REPORT.md`. The phone review covered the First Contact map and build-site picker; combat, pinch/pan, sound, and performance still need a complete playtest.

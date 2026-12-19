@@ -1,17 +1,23 @@
-# Initial balance hypotheses
+﻿# Balance and playtest notes
 
-| Item | Values |
-|---|---|
-| Credits / integrity | 300 / 20 |
-| Cannon | 100 credits, 25 damage, 1.1 seconds, 3.4 range |
-| Repeater | 110 credits, 8 damage, 0.28 seconds, 2.8 range |
-| Raider | 65 HP, 0.85 speed, 12 reward |
-| Swarm boat | 38 HP, 1.3 speed, 8 reward |
-| Frigate | 210 HP, 0.55 speed, 30% armor, 28 reward |
-| Upgrade | 80% of base cost times current level |
-| Damage scaling | +65% of base per level |
-| Range scaling | +0.3 per level |
-| Sell | Floor of 65% total investment |
-| Waves | 6, 12, 12, 6, 24, 14 enemies |
+## Configured rules
 
-These values have not been playtested. After setup, edit the FirstContact ScriptableObject in `Assets/_Tidebreak/Data`. Editor setup preserves existing definitions. Defaults originate in ProjectTools.cs. Selling, armor and level scaling currently live in Battle.cs and should migrate to configuration as the larger game is implemented.
+- Integrity thresholds: 85 percent for three stars, 50 percent for two stars, and any surviving integrity for one star.
+- Tower selling returns 70 percent of total investment, rounded down.
+- Early-wave income grows with the remaining call timer.
+- Armor reduces kinetic damage fully, explosive damage by half its armor value, and energy damage ignores armor.
+- Tech ranks increase starting credits, integrity, damage, fire rate, kill rewards, or commander cooldown efficiency.
+
+Tower and enemy statistics are centralized in Assets/_Tidebreak/Scripts/Core/Defs.cs. Mission credits, integrity, weather, routes, health scaling, and wave groups are in Assets/_Tidebreak/Scripts/Core/Maps.cs.
+
+## Automated simulation
+
+The current smoke-test bot builds in site order, upgrades affordable towers in site order, calls waves as soon as possible, and spends ready abilities immediately. It is deliberately simple and does not select optimal towers, targeting priorities, or flagship positions.
+
+Latest recorded maximum-tech run: First Contact, Narrow Straits, and Storm Front won at three stars; Silent Depths and Tidebreak were lost; Twin Channels won at one star; Iron Tide won at three stars; Skyfall won at two stars. Treat these results as a warning to playtest placement, submarine handling, credits, and boss health. Do not rebalance from this bot alone.
+
+## Next balancing pass
+
+Use deliberate defense composition for each domain, upgrade or relocate towers based on lane coverage, and place the flagship along threat paths. Test the first five missions without technology, then test Iron Tide and Tidebreak with earned technology. Record lives, credits, leaks, failed waves, and the upgrades used. Repeat at 1x and 2x speed and on the phone screen.
+
+No claim of final balance or difficulty fairness is made until those runs are completed.
